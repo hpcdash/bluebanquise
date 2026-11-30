@@ -135,13 +135,31 @@ def bootstrap_hosts(nodes_parameters_path):
     created = 0
     skipped = 0
     for hostname, node_vars in nodes_parameters.items():
+        # The inventory owns the equipment profile and the default boot: a
+        # host already tracked takes their new values, and keeps its queue,
+        # status and image. Without this, a node moved to another profile,
+        # or told to fall back to diskless, kept what it had at first sight.
         if os.path.exists(_state_path(hostname)):
+            with _host_lock(hostname):
+                state = _load_state(hostname)
+                inventory = {
+                    'equipment_profile': node_vars.get('equipment_profile', ''),
+                    'hw_ipxe_default_boot': node_vars.get('hw_ipxe_default_boot', 'disk'),
+                }
+                if any(state.get(k) != v for k, v in inventory.items()):
+                    if not state.get('boot_queue'):
+                        state['menu_default'] = inventory['hw_ipxe_default_boot']
+                    state.update(inventory)
+                    _save_state(hostname, state)
+                    logging.info('[%s] Updated from nodes_parameters.yml (%s)', hostname, inventory)
             skipped += 1
             continue
 
         state = {
             'hostname': hostname,
-            'menu_default': 'disk',
+            # A host starts on its own default boot: diskless nodes have no
+            # disk to start on.
+            'menu_default': node_vars.get('hw_ipxe_default_boot', 'disk'),
             'boot_queue': [],
             'status': '',
             'equipment_profile': node_vars.get('equipment_profile', ''),
