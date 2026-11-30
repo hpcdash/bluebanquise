@@ -234,6 +234,8 @@
     owner: root
     group: root
     mode: '0755'
+  # A daemon left running keeps the code and settings it started with.
+  notify: service <|> Restart pxe services
 
 - name: pxe_stack_daemon <|> Generate daemon configuration file
   ansible.builtin.template:
@@ -242,6 +244,7 @@
     owner: bluebanquise
     group: bluebanquise
     mode: '0640'
+  notify: service <|> Restart pxe services
 
 - name: pxe_stack_daemon <|> Install systemd service
   ansible.builtin.template:
@@ -250,6 +253,7 @@
     owner: root
     group: root
     mode: '0644'
+  notify: service <|> Restart pxe services
 
 - name: pxe_stack_daemon <|> Reload systemd daemon
   ansible.builtin.systemd:
