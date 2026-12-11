@@ -13,6 +13,11 @@ dns_server_loopback_file: /var/named/named.loopback
 dns_server_managed_keys_dir: /var/named/dynamic
 dns_server_mem_stats_file: /var/named/data/named_mem_stats.txt
 dns_server_statistics_file: /var/named/data/named_stats.txt
+# As /usr/lib/tmpfiles.d/named.conf of the bind package sets them at boot.
+dns_server_directories:
+  - {path: /var/named, owner: root, mode: "01770"}
+  - {path: /var/named/data, mode: "0770"}
+  - {path: /var/named/dynamic, mode: "0770"}
 
 dns_server_named_dir: /etc/named
 dns_server_configuration_file: /etc/named.conf

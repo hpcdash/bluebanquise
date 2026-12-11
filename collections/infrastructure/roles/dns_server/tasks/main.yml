@@ -59,19 +59,16 @@
     group: "{{ dns_server_dns_user }}"
     mode: 0750
 
+# dns_server_directories: where the package already sets these
+# directories at boot (tmpfiles.d), the same owners and modes.
 - name: "file <|> Create other needed directories"
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path | default(item) }}"
     state: directory
-    owner: "{{ dns_server_dns_user }}"
-    group: "{{ dns_server_dns_user }}"
-    mode: 0750
-  loop:
-    - "{{ dns_server_log_dir }}"
-    - "{{ dns_server_managed_keys_dir }}"
-    - "{{ dns_server_var_dir }}"
-    - "{{ dns_server_var_dir  }}/data"
-    - "{{ dns_server_var_dir  }}/dynamic"
+    owner: "{{ item.owner | default(dns_server_dns_user) }}"
+    group: "{{ item.group | default(dns_server_dns_user) }}"
+    mode: "{{ item.mode | default('0750') }}"
+  loop: "{{ dns_server_directories | default([dns_server_log_dir, dns_server_managed_keys_dir, dns_server_var_dir, dns_server_var_dir ~ '/data', dns_server_var_dir ~ '/dynamic']) }}"
 
 - name: template <|> Generate named main configuration file
   ansible.builtin.template:
