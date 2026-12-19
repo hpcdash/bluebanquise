@@ -20,7 +20,7 @@ pool {{ external_pool }} iburst maxsources 3
   {% set external = true %}
 # External servers
   {% for external_server in time_external_servers %}
-server {{ external_server }}
+server {{ external_server }} iburst
   {% endfor %}
 {% endif -%}
 
