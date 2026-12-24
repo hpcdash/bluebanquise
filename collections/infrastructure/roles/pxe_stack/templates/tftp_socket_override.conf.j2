@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+
+{% if pxe_stack_tftp_address != "0.0.0.0:69" %}
+[Socket]
+ListenDatagram=
+ListenDatagram={{ pxe_stack_tftp_address }}
+# The address may be a virtual one, held by another server for now.
+FreeBind=true
+{% endif %}

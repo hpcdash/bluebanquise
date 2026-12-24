@@ -43,8 +43,9 @@ pxe_stack_post_install_boot_to_disk: true
 # On Debian/Ubuntu these are written to /etc/default/tftpd-hpa.
 # On RedHat/Suse, tftp is socket-activated (no env file): pxe_stack_tftp_options
 # and pxe_stack_tftp_directory are applied via a systemd drop-in overriding
-# tftp.service's ExecStart. pxe_stack_tftp_address is not applied there, as it
-# would require touching tftp.socket's ListenDatagram.
+# tftp.service's ExecStart. pxe_stack_tftp_address goes to tftp.socket the same
+# way; its default keeps the socket of the distribution, on every address.
+# One address only: tftp.service takes a single socket.
 pxe_stack_tftp_address: "0.0.0.0:69"
 pxe_stack_tftp_options: "--secure --verbose"
 pxe_stack_tftp_directory: "/var/lib/tftpboot"

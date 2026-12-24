@@ -1,18 +1,27 @@
 ---
 # tftp (tftp.service/tftp.socket) is socket-activated and has no env file:
-# options and directory are applied via a systemd drop-in overriding ExecStart.
-# pxe_stack_tftp_address is intentionally not applied here (would require
-# touching tftp.socket's ListenDatagram).
-- name: file <|> Create tftp.service systemd drop-in directory
+# options and directory are applied via a systemd drop-in overriding ExecStart,
+# the address via another one overriding ListenDatagram.
+- name: file <|> Create tftp systemd drop-in directories
   ansible.builtin.file:
-    path: /etc/systemd/system/tftp.service.d
+    path: "/etc/systemd/system/{{ item }}.d"
     state: directory
     mode: 0755
+  loop: [tftp.service, tftp.socket]
 
 - name: template <|> Configure tftp via tftp.service systemd drop-in
   ansible.builtin.template:
     src: tftp_service_override.conf.j2
     dest: /etc/systemd/system/tftp.service.d/override.conf
+    mode: 0644
+  notify:
+    - systemd <|> Reload systemd configuration
+    - service <|> Restart pxe services
+
+- name: template <|> Configure the tftp address via tftp.socket systemd drop-in
+  ansible.builtin.template:
+    src: tftp_socket_override.conf.j2
+    dest: /etc/systemd/system/tftp.socket.d/override.conf
     mode: 0644
   notify:
     - systemd <|> Reload systemd configuration
