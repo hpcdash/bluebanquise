@@ -26,6 +26,24 @@
   ansible.builtin.package:
     name: "{{ nhc_packages_to_install + nhc_custom_packages_to_install }}"
     state: present
+  # A diskless node has them in its image, and may reach no repository.
+  when: not (nhc_skip_packages | default(false) | bool)
+
+# Its package creates the directory once, and /run is empty at each boot:
+# NHC then no longer notices that another run is in progress.
+- name: copy <|> Create the runtime directory at each boot
+  ansible.builtin.copy:
+    content: "d /run/nhc 0755 root root -\n"
+    dest: /etc/tmpfiles.d/nhc.conf
+    owner: root
+    group: root
+    mode: 0644
+  register: nhc_tmpfiles
+
+- name: command <|> Create the runtime directory now
+  ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/nhc.conf
+  when: nhc_tmpfiles is changed
+  changed_when: true
 
 - name: template <|> Generate nhc configuration file
   ansible.builtin.template:
