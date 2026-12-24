@@ -20,3 +20,8 @@ $INCLUDE "{{ dns_server_named_dir }}/{{ item }}.rr.soa"
 {{ host.ip_host }}  IN  PTR  {{ host.hostname }}.{{ domain_name }}.
 {% endfor %}
 {% endif %}
+
+{# Named records of dns_server_wildcard_records, such as virtual addresses #}
+{% for record in dns_server_wildcard_records | default([], true) if '*' not in record.hostname and record.ip4.startswith(item ~ '.') %}
+{{ record.ip4[(item | length + 1):].split('.') | reverse | join('.') }}  IN  PTR  {{ record.hostname }}.{{ domain_name }}.
+{% endfor %}
